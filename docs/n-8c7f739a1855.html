@@ -1,0 +1,48 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#f7f7ef"><title>一次 Web 访问 · 计算机网络</title><link rel="stylesheet" href="assets/reader.css"><header><nav><a href="index.html">计算机网络</a><a href="index.html#notes">笔记目录 ↗</a></nav></header><main><h1>一次 Web 访问</h1><p><a href="n-10486e7e81b5.html">知识点速记</a> · <a href="n-e2c179c72b6f.html">考前复习</a></p>
+<h2 id="h-3fa4b4a90923">从空缓存到第一个 HTTP 请求</h2>
+<pre><code class="language-text">端口 4：H1（.2）      端口 1：DNS（.126）
+端口 2：网关 R（.1）   端口 3：H2（.3）
+四者同属 192.168.1.0/25；Web 服务器位于公网。
+</code></pre>
+<div class="table-scroll" tabindex="0"><table>
+<thead>
+<tr>
+<th>H1 要做什么</th>
+<th>线上发生什么</th>
+<th>H2 至少看到什么</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>找同网段 DNS</td>
+<td>广播 ARP 问 .126；DNS 单播回复</td>
+<td>第 1 个 ARP 请求</td>
+</tr>
+<tr>
+<td>查 www.abc.com</td>
+<td>向 DNS 单播查询，得到 Web IP</td>
+<td>无</td>
+</tr>
+<tr>
+<td>找出网下一跳</td>
+<td>广播 ARP 问 .1；R 单播回复</td>
+<td>第 2 个 ARP 请求</td>
+</tr>
+<tr>
+<td>访问网页</td>
+<td>TCP 握手后发送 HTTP 请求，首跳帧交 R</td>
+<td>无</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="h-17d089b708bf">七问速答</h2>
+<ol>
+<li><strong>出网服务</strong>：NAT（网络地址转换）。多台内网主机共享一个公网 IP 时用 NAPT，还转换端口。</li>
+<li><strong>冲突域、广播域</strong>：S 有 4 条独立链路，按教材口径为 4 个冲突域；同一 VLAN，1 个广播域。</li>
+<li><strong>网关、可新增主机</strong>：网关 192.168.1.1。/25 有 128 个地址，.0 是网络地址、.127 是广播地址，可用 126 个。R、DNS、H1、H2 已占 4 个，可再接 122 台（只按地址容量）。</li>
+<li><strong>路由表</strong>：192.168.1.0/25 → E0 直连；0.0.0.0/0 → 上游下一跳 211.84.5.1，走外网接口。外网接口名称与外侧前缀未给，无法确定外侧直连路由的具体前缀。</li>
+<li><strong>H2 至少收到 2 帧</strong>：H1 查 DNS 和网关 MAC 的两个 ARP 广播请求。取最少情形时，本地 DNS 已缓存答案。两个请求均发往 FF-FF-FF-FF-FF-FF。</li>
+<li><strong>协议与封装</strong>：DNS 查询 → UDP 数据报 → IP 数据报 → 以太网帧；HTTP 请求 → TCP 报文段 → IP 数据报 → 以太网帧。HTTP 首跳的目的 IP 是 Web 服务器，目的 MAC 是 R 的内网接口。</li>
+<li><strong>交换表</strong>：00-11-22-33-44-bb → 1（DNS）；00-11-22-33-44-aa → 2（R）；00-11-22-33-44-cc → 4（H1）。H2 只收广播，未以源 MAC 发帧，故无端口 3 的表项。</li>
+</ol>
+</main></html>

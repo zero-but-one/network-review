@@ -1,0 +1,655 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#f7f7ef"><title>知识点速记 · 计算机网络</title><link rel="stylesheet" href="assets/reader.css"><script defer src="https://cdn.jsdelivr.net/npm/mathjax@3.2.2/es5/tex-chtml.js"></script><header><nav><a href="index.html">计算机网络</a><a href="index.html#notes">笔记目录 ↗</a></nav></header><main><h1>知识点速记</h1><p><a href="n-10486e7e81b5.html#h-b04aaf71a48f">认层次</a> · <a href="n-10486e7e81b5.html#h-45e8300a3a70">算地址</a> · <a href="n-10486e7e81b5.html#h-5e5b9800df6e">选公式</a> · <a href="n-10486e7e81b5.html#h-4392587b3bfe">记命令</a> · <a href="n-10486e7e81b5.html#h-1da7fb3fc0a6">查缩写</a></p>
+<h2 id="h-b04aaf71a48f">网络分层与设备</h2>
+<div class="table-scroll" tabindex="0"><table>
+<thead>
+<tr>
+<th>OSI 层次（自上而下）</th>
+<th>一眼认出</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>⑦ 应用 → ⑥ 表示 → ⑤ 会话</td>
+<td>网络服务 → 编码与压缩 → 建立与管理对话。五层模型把这三层归入应用层</td>
+</tr>
+<tr>
+<td>④ 传输层</td>
+<td><strong>端口 → 哪个进程</strong>。TCP 可靠、有序；UDP 按数据报传送</td>
+</tr>
+<tr>
+<td>③ 网络层</td>
+<td><strong>目的 IP → 哪台主机</strong>。路由器查路由表，转发分组</td>
+</tr>
+<tr>
+<td>② 数据链路层</td>
+<td><strong>目的 MAC → 这一跳交给谁</strong>。以太网卡收发帧；二层交换机、网桥转发帧</td>
+</tr>
+<tr>
+<td>① 物理层</td>
+<td><strong>比特 → 信号</strong>。中继器再生信号；Hub 向其余端口重复信号</td>
+</tr>
+</tbody>
+</table></div>
+<aside><strong>电脑经网关访问异网服务器</strong>
+<p><strong>目的 MAC = 网关接口</strong> → <strong>目的 IP = 服务器</strong> → <strong>目的端口 = 服务</strong><br/>
+<strong>ARP</strong>：下一跳 IPv4 地址 → MAC 地址。先查缓存；缺记录时广播请求，目标通常单播应答。<br/>
+<strong>交换机</strong>：看源 MAC 学习端口，看目的 MAC 决定转发。<br/>
+<strong>网卡</strong>：收发帧、缓存、串并转换。<strong>通信子网</strong>负责传送；<strong>资源子网</strong>提供主机、软件等资源。</p>
+</aside>
+<h2 id="h-45e8300a3a70">IPv4 地址与子网</h2>
+<pre><code class="language-text">/19 的 32 位地址
+[ 固定 8 位 ][ 固定 8 位 ][ 固定 3 位 | 可变 5 位 ][ 可变 8 位 ]
+                          └─ 掩码 11100000 = 224
+</code></pre>
+<div class="table-scroll" tabindex="0"><table>
+<thead>
+<tr>
+<th>题干线索</th>
+<th>算法</th>
+<th>原题落点</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>聚合连续、对齐的 2ⁿ 个同长网络</td>
+<td>前缀长度 − n</td>
+<td>32 个 /24 → 24 − 5 = <strong>/19</strong></td>
+</tr>
+<tr>
+<td>用掩码定位地址块</td>
+<td>变化所在段的步长 = 256 − 该段掩码值</td>
+<td>/19 掩码 255.255.224.0 → 步长 32 → 第三段 36 落在 <strong>32～63</strong></td>
+</tr>
+<tr>
+<td>完整切成 7 块，求最小可能子网</td>
+<td>每刀多 1 块；连续平分同一分支 6 次</td>
+<td>/16 → <strong>/22</strong></td>
+</tr>
+<tr>
+<td>求地址数或主机数</td>
+<td>主机位 h = 32 − 前缀长度；共 2ʰ 个地址</td>
+<td>/22 共 <strong>1024</strong> 个地址，普通子网可用 <strong>1022</strong> 个</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>从小到大读一个 /19 地址块</strong>（共同开头 <code>218.28</code>）</p>
+<div class="table-scroll" tabindex="0"><table>
+<thead>
+<tr>
+<th>网络地址</th>
+<th>首个主机</th>
+<th>末个主机</th>
+<th>广播地址</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>.32.0</strong></td>
+<td>.32.1</td>
+<td>.63.254</td>
+<td><strong>.63.255</strong></td>
+</tr>
+<tr>
+<td>主机位全 0</td>
+<td>左端 + 1</td>
+<td>右端 − 1</td>
+<td>主机位全 1</td>
+</tr>
+</tbody>
+</table></div>
+<p>看<strong>全部主机位</strong>。例如在 <code>210.43.252.0/22</code> 内，<code>210.43.253.0</code> 可以分配。/31 点对点链路和 /32 单地址另算。</p>
+<h3 id="h-21e5d76274d6">IPv4 传统分类：看第一段</h3>
+<div class="table-scroll" tabindex="0"><table>
+<thead>
+<tr>
+<th>类别</th>
+<th>首字节位型（x 可变）</th>
+<th>第一段十进制</th>
+<th>默认前缀或用途</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>A</td>
+<td><code>0xxxxxxx</code></td>
+<td>0～127；普通网络号用 1～126</td>
+<td>/8，255.0.0.0</td>
+</tr>
+<tr>
+<td>B</td>
+<td><code>10xxxxxx</code></td>
+<td>128～191</td>
+<td>/16，255.255.0.0</td>
+</tr>
+<tr>
+<td>C</td>
+<td><code>110xxxxx</code></td>
+<td>192～223</td>
+<td>/24，255.255.255.0</td>
+</tr>
+<tr>
+<td>D</td>
+<td><code>1110xxxx</code></td>
+<td>224～239</td>
+<td>组播</td>
+</tr>
+<tr>
+<td>E</td>
+<td><code>1111xxxx</code></td>
+<td>240～255</td>
+<td>保留；255.255.255.255 为受限广播</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>分界怎么来</strong>　B 类首字节从 <code>10000000</code>（128）到 <code>10111111</code>（191）；下一种开头 <code>11000000</code> 就是 192。第一段 0 有特殊用途，127 用于回环（如 127.0.0.1）。</p>
+<p><strong>读截图</strong>　A/B/C 三行列的是网络地址范围的两个端点，分别把后 3/2/1 段主机位置 0。例如 126.0.0.0 是最后一个普通 A 类网络的网络地址；126.1.2.3 也属于 A 类。</p>
+<p><strong>同一个地址，三个问题</strong>　192.168.1.2/25 → 传统类别看 192（C 类）；私有地址看 192.168（属于私有段）；实际网络看 /25（网络地址 192.168.1.0，广播地址 192.168.1.127）。</p>
+<h3 id="h-0a30b20a1c86">私有 IPv4 地址</h3>
+<div class="table-scroll" tabindex="0"><table>
+<thead>
+<tr>
+<th>第一段</th>
+<th>接着看哪里</th>
+<th>私有地址块</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>10</td>
+<td>后三段任意</td>
+<td>10.0.0.0/8</td>
+</tr>
+<tr>
+<td>172</td>
+<td>第二段 <strong>16～31</strong>（含两端）</td>
+<td>172.16.0.0/12</td>
+</tr>
+<tr>
+<td>192</td>
+<td>第二段必须是 <strong>168</strong></td>
+<td>192.168.0.0/16</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>上网线索</strong>　私有地址只在内部使用。典型 IPv4 出网场景中，NAT 将私有源地址转换为公网地址；NAPT 还转换端口，让多台主机共享公网地址。</p>
+<h3 id="h-2e2503ebd0c7">IPv4 分片与 MTU</h3>
+<p><strong>读一片，问两句：后面还有吗？这一片从哪里开始？</strong> MF（More Fragments）回答第一问：有后续片填 1，已到末尾填 0。片偏移回答第二问：本片首个数据字节在原 IP 数据区的编号（从 0 数，不含 IP 首部）÷ 8。例：首片从 0 开始、后面还有 → MF=1，偏移=0；末片从 288 开始 → MF=0，偏移=36。</p>
+<div class="table-scroll" tabindex="0"><table>
+<thead>
+<tr>
+<th>术语</th>
+<th>记法</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>MTU（Maximum Transmission Unit，最大传输单元）</td>
+<td>单帧能承载的最大 IP 包长度；含 IP 首部，链路层首尾另算</td>
+</tr>
+<tr>
+<td>MF（More Fragments，更多分片）</td>
+<td>1 = 后面还有；0 = 最后一片或未分片</td>
+</tr>
+<tr>
+<td>片偏移（Fragment Offset）</td>
+<td>本片数据在原 IP 数据区中的起始字节号 ÷ 8</td>
+</tr>
+<tr>
+<td>标识（Identification）</td>
+<td>同一原始数据报的各片沿用同一个标识</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>先扣首部，再对齐。</strong> 单片可装数据上限 = MTU − 本片 IP 首部。非末片最大数据量取不超过此上限的最大 8 的倍数；末片装剩余数据，可不满 8 的倍数。<a href="n-a0217e8cdfbd.html#h-0c7570c26506">看 300 B 分片表</a></p>
+<h2 id="h-5e5b9800df6e">速率与退避</h2>
+<div class="table-scroll" tabindex="0"><table>
+<thead>
+<tr>
+<th>题目给什么</th>
+<th>用哪个公式</th>
+<th>代入一眼看懂</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>码元速率 R（波特）＋ M 种状态</td>
+<td>比特率 = R × log₂ M</td>
+<td>30 000 × log₂ 32 = <strong>150 kb/s</strong></td>
+</tr>
+<tr>
+<td>理想无噪低通信道带宽 W（Hz）＋ M 种状态</td>
+<td>奈氏：最高码元速率 2W；最高比特率 2W × log₂ M</td>
+<td>已给波特数时，直接用上一行</td>
+</tr>
+<tr>
+<td>带宽 W（Hz）＋ 信噪比 S/N</td>
+<td>香农：C = W × log₂(1 + S/N)</td>
+<td>8000 × log₂(1 + 255) = <strong>64 kb/s</strong></td>
+</tr>
+<tr>
+<td>CSMA/CD 第 n 次冲突后重传</td>
+<td>k = min(n, 10)；随机整数 r 从 0 到 2ᵏ − 1</td>
+<td>第 8 次：<strong>256 个可选，最大 255</strong></td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>单位</strong>　1 B = 8 bit；64 kb/s = 8000 B/s。香农公式用线性功率比；若给 dB，先算 <span class="math">\(S/N=10^{\mathrm{dB}/10}\)</span>。<br/>
+<strong>退避时间</strong>　r × 时隙；10 Mb/s 以太网的 1 个时隙 = 512 比特时间 = <strong>51.2 μs</strong>。</p>
+<h2 id="h-4392587b3bfe">命令看动词</h2>
+<div class="table-scroll" tabindex="0"><table>
+<thead>
+<tr>
+<th>想查什么</th>
+<th>Windows 命令</th>
+<th>想做什么</th>
+<th>命令</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>连通性</td>
+<td><code>ping</code></td>
+<td>看沿途各跳</td>
+<td><code>tracert</code></td>
+</tr>
+<tr>
+<td>本机配置</td>
+<td><code>ipconfig /all</code></td>
+<td>查本机路由表</td>
+<td><code>route print</code></td>
+</tr>
+<tr>
+<td>域名 → IP</td>
+<td><code>nslookup</code></td>
+<td>查 IPv4 → MAC 缓存</td>
+<td><code>arp -a</code></td>
+</tr>
+<tr>
+<td>连接与端口</td>
+<td><code>netstat -an</code></td>
+<td>传文件</td>
+<td><code>ftp</code>（get 下载、put 上传）</td>
+</tr>
+<tr>
+<td>远程登录</td>
+<td><code>telnet</code>（TCP 23）</td>
+<td>加密登录</td>
+<td><code>ssh</code>（TCP 22）</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="h-1da7fb3fc0a6">常见缩写速查</h2>
+<h3 id="h-478ec31b2b35">地址怎样查、怎样换？</h3>
+<div class="table-scroll" tabindex="0"><table>
+<thead>
+<tr>
+<th>缩写</th>
+<th>英文全称</th>
+<th>中文 · 看到它想到什么</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>IP</td>
+<td>Internet Protocol</td>
+<td>网际协议 · 目的 IP 标出最终主机。IPv4 的 v4 表示第 4 版</td>
+</tr>
+<tr>
+<td>MAC</td>
+<td>Medium Access Control</td>
+<td>介质访问控制 · 以太网帧用目的 MAC 地址标出这一跳交给谁</td>
+</tr>
+<tr>
+<td>ARP</td>
+<td>Address Resolution Protocol</td>
+<td>地址解析协议 · 已知下一跳的 IPv4 地址，查它的 MAC 地址</td>
+</tr>
+<tr>
+<td>DNS</td>
+<td>Domain Name System</td>
+<td>域名系统 · 用域名查 IP 地址</td>
+</tr>
+<tr>
+<td>NAT</td>
+<td>Network Address Translation</td>
+<td>网络地址转换 · <strong>T = Translation</strong>，出网时可把私有源 IP 换成公网 IP</td>
+</tr>
+<tr>
+<td>NAPT</td>
+<td>Network Address Port Translation</td>
+<td>网络地址端口转换 · 多出的 <strong>P = Port（端口）</strong>，可让多台设备共享一个公网 IP</td>
+</tr>
+<tr>
+<td>CIDR</td>
+<td>Classless Inter-Domain Routing</td>
+<td>无类别域间路由 · 看到 <code>/19</code> 就读作“前 19 位是网络前缀”</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="h-0cfd3c4a8f7a">多台设备怎样共用信道？</h3>
+<div class="table-scroll" tabindex="0"><table>
+<thead>
+<tr>
+<th>拆开读</th>
+<th>英文全称</th>
+<th>中文 · 记忆动作</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>CS</td>
+<td>Carrier Sense</td>
+<td>载波监听 · 发送前先听信道忙不忙</td>
+</tr>
+<tr>
+<td>MA</td>
+<td>Multiple Access</td>
+<td>多路访问（多点接入） · 多台设备共用同一信道</td>
+</tr>
+<tr>
+<td>CSMA</td>
+<td>Carrier Sense Multiple Access</td>
+<td>载波监听多路访问 · <strong>大家共用，先听再发</strong></td>
+</tr>
+<tr>
+<td>CSMA/CD</td>
+<td>Carrier Sense Multiple Access with Collision Detection</td>
+<td>带冲突检测的载波监听多路访问 · <strong>D = Detection（检测）</strong>。传统半双工以太网边发边检测，冲突后随机退避</td>
+</tr>
+<tr>
+<td>CSMA/CA</td>
+<td>Carrier Sense Multiple Access with Collision Avoidance</td>
+<td>带冲突避免的载波监听多路访问 · <strong>A = Avoidance（避免）</strong>。Wi-Fi 通过监听、退避等方式降低碰撞概率</td>
+</tr>
+</tbody>
+</table></div>
+<aside><strong>CS 和 C/S 看上下文</strong>
+<p>信道接入题里的 <strong>CS</strong> 指载波监听。应用架构题里的 <strong>C/S</strong> 是 <strong>Client/Server（客户端/服务器）</strong>。</p>
+</aside>
+<h3 id="h-a29879d9cda9">哪一层、做什么？</h3>
+<div class="table-scroll" tabindex="0"><table>
+<thead>
+<tr>
+<th>缩写</th>
+<th>英文全称</th>
+<th>中文 · 题干线索</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>OSI</td>
+<td>Open Systems Interconnection</td>
+<td>开放系统互连 · 七层参考模型</td>
+</tr>
+<tr>
+<td>TCP</td>
+<td>Transmission Control Protocol</td>
+<td>传输控制协议 · 可靠、有序的字节流</td>
+</tr>
+<tr>
+<td>UDP</td>
+<td>User Datagram Protocol</td>
+<td>用户数据报协议 · 按数据报发送，协议本身不保证送达</td>
+</tr>
+<tr>
+<td>ICMP</td>
+<td>Internet Control Message Protocol</td>
+<td>网际控制报文协议 · <code>ping</code> 用回显请求和应答测连通</td>
+</tr>
+<tr>
+<td>HTTP</td>
+<td>Hypertext Transfer Protocol</td>
+<td>超文本传输协议 · 浏览器请求网页</td>
+</tr>
+<tr>
+<td>FTP</td>
+<td>File Transfer Protocol</td>
+<td>文件传输协议 · 上传、下载</td>
+</tr>
+<tr>
+<td>SSH</td>
+<td>Secure Shell</td>
+<td>安全外壳协议 · 加密远程登录，默认 TCP 22</td>
+</tr>
+<tr>
+<td>SNR</td>
+<td>Signal-to-Noise Ratio</td>
+<td>信噪比 · 香农公式里的 S/N，信号功率除以噪声功率</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="h-7af10d554402">DNS 迭代查询怎么数</h3>
+<p><strong>迭代</strong>：对方给出答案，或告诉你下一步去问谁。只数题干指定的发送方发出的查询，回复单独区分。</p>
+<div class="table-scroll" tabindex="0"><table>
+<thead>
+<tr>
+<th>本地域名服务器已有的有效缓存</th>
+<th>为查 www.huawei.com 还要问谁</th>
+<th style="text-align:right">发出查询</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>该主机的 IP</td>
+<td>直接回答</td>
+<td style="text-align:right">0 次</td>
+</tr>
+<tr>
+<td>huawei.com 权威服务器的地址</td>
+<td>权威</td>
+<td style="text-align:right">1 次</td>
+</tr>
+<tr>
+<td>.com 顶级服务器的地址</td>
+<td>顶级 → 权威</td>
+<td style="text-align:right">2 次</td>
+</tr>
+<tr>
+<td>仅知道根服务器地址</td>
+<td>根 → .com 顶级 → huawei.com 权威</td>
+<td style="text-align:right">3 次</td>
+</tr>
+</tbody>
+</table></div>
+<p>表中箭头表示本地服务器依次询问的对象。按教材常规情形，权威服务器直接返回主机地址，www 是主机名。</p>
+<h3 id="h-0130eaee09fd">应用协议走 TCP 还是 UDP？</h3>
+<div class="table-scroll" tabindex="0"><table>
+<thead>
+<tr>
+<th>用途</th>
+<th>协议与英文全称</th>
+<th>常考默认端口</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>查域名</td>
+<td>DNS · Domain Name System</td>
+<td><strong>==🔴UDP/TCP 53==</strong>，普通查询常用 UDP</td>
+</tr>
+<tr>
+<td>浏览网页</td>
+<td>HTTP · Hypertext Transfer Protocol；HTTPS · HTTP Secure</td>
+<td>HTTP 默认 80，HTTPS 默认 443；HTTP/1.x 和 HTTP/2 通常用 TCP，HTTP/3 用 QUIC/UDP</td>
+</tr>
+<tr>
+<td>传文件</td>
+<td>FTP · File Transfer Protocol</td>
+<td>TCP 21 控制连接；主动模式数据连接常见服务器源端口 TCP 20</td>
+</tr>
+<tr>
+<td>简单文件传输</td>
+<td>TFTP · Trivial File Transfer Protocol</td>
+<td>UDP 69 接收初始读/写请求，后续使用双方为本次传输选择的端口</td>
+</tr>
+<tr>
+<td>发邮件</td>
+<td>SMTP · Simple Mail Transfer Protocol</td>
+<td>TCP 25（服务器间转发）</td>
+</tr>
+<tr>
+<td>收取、管理邮件</td>
+<td>POP3 · Post Office Protocol v3；IMAP · Internet Message Access Protocol</td>
+<td>TCP 110、143；隐式 TLS 分别为 995、993</td>
+</tr>
+<tr>
+<td>远程登录</td>
+<td>Telnet；SSH · Secure Shell</td>
+<td>TCP 23、22</td>
+</tr>
+<tr>
+<td>自动分配 IPv4 配置</td>
+<td>DHCP · Dynamic Host Configuration Protocol</td>
+<td>UDP 67 服务器，UDP 68 客户端</td>
+</tr>
+</tbody>
+</table></div>
+<p><img alt="Pasted image 20261224162636" src="assets/a8773f9f1121fd79.png"/></p>
+<aside><strong>从首部读出谁发给谁</strong>
+<p>先读“源端口 → 目的端口”，再用“传输协议 + 标准服务端口”认服务。端口是约定，端口大小本身不能确定角色。</p>
+<p>TFTP 初始请求：客户端 61441 → 服务器 69。
+若服务器为这次传输选用 53000：服务器 53000 → 客户端 61441；客户端后续报文发往服务器 53000。
+标准端口见 <a href="https://www.iana.org/assignments/service-names-port-numbers/service-names-port-numbers.xhtml">IANA 登记表</a>，传输端口选择见 <a href="https://www.rfc-editor.org/rfc/rfc1350#section-4">RFC 1350 §4</a>。</p>
+</aside>
+<p><strong>做题线索</strong>　“查域名” → DNS；“无连接数据报” → UDP；“可靠、有序字节流” → TCP。普通 DNS 查询常是一问一答，用 UDP 可直接发出请求，无需先建立连接。</p>
+<h3 id="h-9d9ee8193bcc">UDP 首部怎么读</h3>
+<div class="table-scroll" tabindex="0"><table>
+<thead>
+<tr>
+<th>第 1、2 字节</th>
+<th>第 3、4 字节</th>
+<th>第 5、6 字节</th>
+<th>第 7、8 字节</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>源端口（谁发）</td>
+<td>目的端口（发给谁）</td>
+<td>UDP 总长度（含首部）</td>
+<td>校验和</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>数据长度 = UDP 总长度 − 8 B</strong>。每两个十六进制数字代表 1 B，每个字段 2 B，高位字节在前。<strong>TFTP</strong>（Trivial File Transfer Protocol，简单文件传输协议）的服务器用 <strong>UDP 69</strong> 接收初始请求。<a href="n-e4affa574807.html#h-608bbe36a5b7">拆读一个真实格式的首部</a></p>
+<h3 id="h-8f769499cbff">TCP 六个常考控制位</h3>
+<div class="table-scroll" tabindex="0"><table>
+<thead>
+<tr>
+<th>标志</th>
+<th>英文</th>
+<th>题干关键词</th>
+<th style="text-align:right">标志本身占几个序号</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>SYN</td>
+<td>Synchronize</td>
+<td>建立连接，同步初始序号</td>
+<td style="text-align:right">1</td>
+</tr>
+<tr>
+<td>ACK</td>
+<td>Acknowledgment</td>
+<td>确认号有效</td>
+<td style="text-align:right">0</td>
+</tr>
+<tr>
+<td>FIN</td>
+<td>Finish</td>
+<td>正常结束本方向的发送，仍能接收</td>
+<td style="text-align:right">1</td>
+</tr>
+<tr>
+<td>RST</td>
+<td>Reset</td>
+<td>复位连接、拒绝连接或异常中止</td>
+<td style="text-align:right">0</td>
+</tr>
+<tr>
+<td>PSH</td>
+<td>Push</td>
+<td>提示接收端尽快把数据交给应用</td>
+<td style="text-align:right">0</td>
+</tr>
+<tr>
+<td>URG</td>
+<td>Urgent</td>
+<td>紧急指针有效</td>
+<td style="text-align:right">0</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>易混场景</strong>　我发完了，还能听你说 → FIN；连接出错，需要立即中止 → RST。一个报文可同时置多个标志，如 SYN + ACK，两者合计占 1 个序号。</p>
+<h3 id="h-e6af7354ace7">TCP 释放连接：谁的序号？</h3>
+<div class="table-scroll" tabindex="0"><table>
+<thead>
+<tr>
+<th>字段</th>
+<th>英文</th>
+<th>读法</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>FIN</td>
+<td>Finish</td>
+<td>置 1：我这一方向的数据发完了；FIN 占 1 个序号</td>
+</tr>
+<tr>
+<td>ACK</td>
+<td>Acknowledgment</td>
+<td>确认标志；置 1 表示确认号字段有效</td>
+</tr>
+<tr>
+<td>seq</td>
+<td>Sequence Number</td>
+<td>序号：我这段从哪里开始</td>
+</tr>
+<tr>
+<td>ack</td>
+<td>Acknowledgment Number</td>
+<td>确认号：我下一步期待对方的哪个序号</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>不带数据的 FIN</strong>：对方回复的 ack = 我的 FIN 段的 seq + 1。<a href="n-e4affa574807.html#h-ac4b87cea0ee">看双向报文例题</a></p>
+<p><strong>TCP 序号按字节计。</strong> 本段占用的序号数 = 数据字节数 + SYN + FIN（标志位置位记 1）。ACK 标志和 TCP 首部不占序号。</p>
+<div class="table-scroll" tabindex="0"><table>
+<thead>
+<tr>
+<th>本段 seq = 1000</th>
+<th style="text-align:right">占几个序号</th>
+<th style="text-align:right">本方向下一个新序号</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>纯 ACK（无数据）</td>
+<td style="text-align:right">0</td>
+<td style="text-align:right">1000</td>
+</tr>
+<tr>
+<td>只发 SYN（Synchronize，同步序号）或只发 FIN</td>
+<td style="text-align:right">1</td>
+<td style="text-align:right">1001</td>
+</tr>
+<tr>
+<td>ACK + 20 字节数据</td>
+<td style="text-align:right">20</td>
+<td style="text-align:right">1020</td>
+</tr>
+<tr>
+<td>20 字节数据 + FIN</td>
+<td style="text-align:right">21</td>
+<td style="text-align:right">1021</td>
+</tr>
+</tbody>
+</table></div>
+<p>重传同一批字节沿用原序号。无丢失、按序收齐时，对方的确认号等于下一期待的序号。</p>
+<p><a href="n-e2c179c72b6f.html">回到自测题</a> · <a href="n-a0217e8cdfbd.html">子网切分图</a> · <a href="n-e4affa574807.html">分层例题</a> · <a href="n-12846affb5b2.html">命令示例</a></p>
+<aside><strong>一次 Web 访问</strong>
+<p>同网段 DNS：ARP 查 DNS 的 MAC → DNS 查域名。跨网访问：ARP 查网关的 MAC → TCP 握手 → HTTP 请求。交换机从来帧的源 MAC 学习，H2 只收广播就不会被学到。<a href="n-8c7f739a1855.html">查看七问与逐帧过程</a></p>
+</aside>
+</main></html>

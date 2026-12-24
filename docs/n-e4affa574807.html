@@ -1,0 +1,107 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#f7f7ef"><title>网络分层速记 · 计算机网络</title><link rel="stylesheet" href="assets/reader.css"><header><nav><a href="index.html">计算机网络</a><a href="index.html#notes">笔记目录 ↗</a></nav></header><main><h1>网络分层速记</h1><p><a href="n-e2c179c72b6f.html">考前复习</a></p>
+<h2 id="h-195adf3e3740">OSI 七层，从底往上读</h2>
+<div class="table-scroll" tabindex="0"><table>
+<thead>
+<tr>
+<th>层次</th>
+<th>解决的问题</th>
+<th>关键词</th>
+<th></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1 物理层</td>
+<td>比特怎样变成电、光或无线信号送出去？</td>
+<td>比特、中继器、集线器</td>
+<td></td>
+</tr>
+<tr>
+<td>2 数据链路层</td>
+<td>同一条链路上，怎样把一帧交给下一跳？</td>
+<td>帧、以太网、MAC、网桥、二层交换机</td>
+<td></td>
+</tr>
+<tr>
+<td>3 网络层</td>
+<td>怎样跨过多个网络，到达目的主机？</td>
+<td>IP 分组、选路、转发、路由器</td>
+<td></td>
+</tr>
+<tr>
+<td>4 传输层</td>
+<td>两端的哪些应用进程在通信？需要什么传输服务？</td>
+<td>端口、TCP 可靠有序、UDP 数据报</td>
+<td></td>
+</tr>
+<tr>
+<td>5 会话层</td>
+<td>双方怎样建立、管理、恢复和结束一次对话？</td>
+<td>会话控制、同步点</td>
+<td></td>
+</tr>
+<tr>
+<td>6 表示层</td>
+<td>双方怎样按相同规则理解数据？</td>
+<td>编码转换、压缩、加解密</td>
+<td></td>
+</tr>
+<tr>
+<td>7 应用层</td>
+<td>应用程序用什么协议请求网络服务？</td>
+<td>HTTP 访问网页、DNS 查域名、Telnet 远程登录</td>
+<td></td>
+</tr>
+</tbody>
+</table></div>
+<p><em>物联网叔会使用</em>
+<strong>五层教学模型</strong>把 OSI 上三层的功能归入应用层，下面四层照旧。经典 TCP/IP 四层模型再把物理层、数据链路层合为网络接口层。</p>
+<h2 id="h-e4a51a6c7f49">用一次跨网网页请求分清第 2、3、4 层</h2>
+<p>以有线以太网上的电脑通过 HTTP 和 TCP 访问异网服务器为例。</p>
+<pre><code class="language-text">电脑 ── 二层交换机 ── 默认网关（路由器）── … ── 网站服务器
+      首跳帧的目的 MAC = 网关 MAC
+      IP 分组的目的 IP = 服务器 IP
+      TCP 报文段的目的端口 = 网站服务端口（HTTP 默认 80）
+</code></pre>
+<p>交换机按帧里的目的 MAC 转发。路由器取出 IP 分组，按目的 IP 查路由，转发时为下一条链路重新封装。服务器收到数据后根据端口交给相应服务。</p>
+<details><summary>远端服务器的 IP 已知，为什么第一跳还要用默认网关的 MAC？</summary>
+<p>IP 指明最终目的主机。以太网帧只负责当前链路，这一跳先交给网关。端口再区分服务器上的服务。</p>
+</details>
+<aside><strong>从题干判断典型工作层</strong>
+<p>信号再生 → 物理层；按 MAC 转发帧 → 数据链路层；按 IP 转发分组 → 网络层；按端口区分进程 → 传输层。</p>
+</aside>
+<details><summary>网卡功能辨析：串并转换、缓存、按逻辑地址送达目的主机、实现 MAC 协议，哪项有误？</summary>
+<p><strong>选 C：按逻辑地址送达目的主机。</strong> 逻辑地址指 IP 地址，由网络层用于寻址和转发。以太网卡按数据链路层的规则收发帧。访问外网服务器时，第一跳帧的目的 MAC 是网关接口的 MAC，里面 IP 分组的目的 IP 是服务器的 IP。</p>
+<p><strong>其余三项</strong>　A 串并转换（传统教材模型）；B 暂存待发或刚收到的数据，协调处理速度；D 实现 MAC（介质访问控制）功能，按以太网规则收发帧。</p>
+</details>
+<details><summary>H1 先 ping 网关，随后 H3 经 Hub 给 H1 发单播帧。H4 也接在 Hub 上，H2 单独接交换机。哪些主机能收到这一帧？</summary>
+<p><strong>填 H1、H4。</strong> H1 发出的帧经过交换机，交换机从源 MAC 学到「H1 的 MAC → H1 所在端口」。</p>
+<pre><code class="language-text">H3 → Hub ┬→ H4（网卡收到信号，目的 MAC 不匹配，丢弃）
+         └→ 交换机 → H1（目的 MAC 匹配，接收处理）
+</code></pre>
+<p>Hub 把信号送往除入口外的所有端口；交换机按目的 MAC 查表，只向 H1 的端口转发，H2 收不到。记忆：交换机看源地址学习，看目的地址转发。</p>
+</details>
+<details><summary>CSMA/CD：10 Mb/s 以太网中，同一帧第 8 次冲突后，从 [0, ___] 选一个随机整数。上限是多少？</summary>
+<p><strong>选 A，255。</strong> 第 8 次冲突后有 2⁸ = 256 个整数可选，从 0 数到 255。256 是选项个数，255 是最大值。</p>
+<p><strong>看规律</strong>　第 1 次：0～1（2 个）；第 2 次：0～3（4 个）；第 3 次：0～7（8 个）。第 n 次冲突后，若还要重传，取 k = min(n, 10)，随机整数范围为 0～2ᵏ−1。指数最多取 10，这就是“截断”。</p>
+<p><strong>看单位</strong>　整数表示等待的时隙数。10 Mb/s 时，1 个时隙 = 512 比特时间 = 51.2 μs；抽到 3 就退避 153.6 μs。</p>
+</details>
+<details><summary>ARP 查什么？H1 经 S1、R1、R2、S2 给 H2 发数据，H2 随即确认，最多需要几次 ARP 地址解析？</summary>
+<p><strong>ARP（地址解析协议）</strong>：已知同一链路上下一跳接口的 IPv4 地址，查它的 MAC 地址。先查缓存；没有记录时，广播请求，对方通常单播应答。一次请求和相应的应答合起来算一次解析。</p>
+<p><strong>选 A，3 次</strong>（三段均为以太网，缓存初始为空且回程时仍有效）。去程依次是 <strong>H1 查 R1 → R1 查 R2 → R2 查 H2</strong>。每段的目标接口收到请求时，也能记住请求方的 IP 与 MAC，因此沿原路回确认时已有对应记录，无需再解析。S1、S2 是二层交换机，按 MAC 转发，不增加解析次数。</p>
+<p><strong>查谁的 MAC？</strong> 发给同一子网的主机，查对方；发往其他子网，先查本地网关。ARP 请求广播只在本地链路传播。</p>
+</details>
+<h2 id="h-ac4b87cea0ee">TCP 连接释放</h2>
+<details><summary>B 确认 A 的释放请求，回复 ACK=1、seq=2000、ack=1000。A 的 FIN 和 seq 各是多少？</summary>
+<p><strong>C．FIN=1，seq=999。</strong> 按题意，释放请求只发 FIN，不带应用数据。</p>
+<pre><code class="language-text">A ── FIN=1，seq=999 ─────────────────→ B
+A ←──────── ACK=1，seq=2000，ack=1000 ── B
+</code></pre>
+<p>A 开始关闭自己的发送方向，所以 FIN=1。B 期待 A 的下一个序号是 1000；FIN 消耗 1 个序号，因此 A 的 FIN 序号是 999。B 的 seq=2000 属于 B 自己的发送方向。</p>
+</details>
+<h2 id="h-608bbe36a5b7">UDP 首部例题</h2>
+<details><summary>F0 01 00 45 00 3A B8 45：数据多长？什么协议？谁发给谁？</summary>
+<p>按 2 B 一组：<strong>F0 01</strong> 源端口 61441 → <strong>00 45</strong> 目的端口 69；<strong>00 3A</strong> 总长度 58 B；<strong>B8 45</strong> 校验和。</p>
+<p>十六进制 A = 10。0x003A = 3 × 16 + 10 = 58。扣掉 UDP 首部 8 B，数据为 <strong>50 B</strong>。0x0045 = 4 × 16 + 5 = 69。按标准端口判断，这是<strong>客户端 → TFTP 服务器</strong>的初始请求。</p>
+</details>
+</main></html>

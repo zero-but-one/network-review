@@ -1,0 +1,18 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#f7f7ef"><title>地址聚合 · 计算机网络</title><link rel="stylesheet" href="assets/reader.css"><header><nav><a href="index.html">计算机网络</a><a href="index.html#notes">笔记目录 ↗</a></nav></header><main><h1>地址聚合</h1><section class="step" id="step-1"><small>步骤 1</small><p><strong>32 个 /24 网络</strong></p>
+<p>32 = 2⁵，第三段末尾需要 5 个可变位。</p>
+<a href="#step-2">步骤 2 →</a></section><section class="step" id="step-2"><small>步骤 2</small><p><strong>公共前缀 /19</strong></p>
+<p>24 − 5 = 19
+固定 8 + 8 + 3 位。</p>
+<a href="#step-3">步骤 3 →</a></section><section class="step" id="step-3"><small>步骤 3</small><p><strong>掩码 255.255.224.0</strong></p>
+<p>第三段 11100000
+128 + 64 + 32 = 224。</p>
+<a href="#step-4">步骤 4 →</a></section><section class="step" id="step-4"><small>步骤 4</small><p><strong>第三段的范围</strong></p>
+<p>步长 256 − 224 = 32
+36 落在 32～63。</p>
+<a href="#step-5">步骤 5 →</a>　<a href="#step-6">步骤 6 →</a></section><section class="step" id="step-5"><small>步骤 5</small><p><strong>网络地址 218.28.32.0</strong></p>
+<p>第三段取 32，第四段取 0。
+第一个主机 → 218.28.32.1</p>
+</section><section class="step" id="step-6"><small>步骤 6</small><p><strong>广播地址 218.28.63.255</strong></p>
+<p>第三段取 63，第四段取 255。
+最后一个主机 → 218.28.63.254</p>
+</section></main></html>

@@ -1,0 +1,77 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#f7f7ef"><title>网络命令速查 · 计算机网络</title><link rel="stylesheet" href="assets/reader.css"><header><nav><a href="index.html">计算机网络</a><a href="index.html#notes">笔记目录 ↗</a></nav></header><main><h1>网络命令速查</h1><p><a href="n-e2c179c72b6f.html">考前复习</a></p>
+<aside><strong>教材原题</strong>
+<p>“远程配置路由器，使用的命令是 _____ 211.84.1.100。”横线填 <strong>telnet</strong>。Telnet 是应用层的远程登录协议，默认使用 <strong>TCP 23</strong>。题干明确要求加密登录时，选 <strong>SSH，TCP 22</strong>。</p>
+</aside>
+<h3 id="h-b252d8b7178f">看题干里的动词（Windows）</h3>
+<div class="table-scroll" tabindex="0"><table>
+<thead>
+<tr>
+<th>题干要你做什么</th>
+<th>命令写法</th>
+<th>看什么结果</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>测试目标是否可达</td>
+<td><code>ping 目标IP</code></td>
+<td>有无回显应答、往返用时</td>
+</tr>
+<tr>
+<td>跟踪到目标的路径</td>
+<td><code>tracert 目标IP</code></td>
+<td>沿途各跳的应答</td>
+</tr>
+<tr>
+<td>查看本机配置</td>
+<td><code>ipconfig</code></td>
+<td>本机 IP、子网掩码、默认网关</td>
+</tr>
+<tr>
+<td>查看本机详细配置</td>
+<td><code>ipconfig /all</code></td>
+<td>网卡物理地址、DNS 服务器等</td>
+</tr>
+<tr>
+<td>用域名查 IP</td>
+<td><code>nslookup 域名</code></td>
+<td>DNS 解析结果</td>
+</tr>
+<tr>
+<td>查看 IP 与 MAC 的对应关系</td>
+<td><code>arp -a</code></td>
+<td>本机 IPv4 的 ARP 缓存</td>
+</tr>
+<tr>
+<td>查看网络连接和监听端口</td>
+<td><code>netstat -an</code></td>
+<td>以数字显示地址和端口</td>
+</tr>
+<tr>
+<td>查看本机路由表</td>
+<td><code>route print</code></td>
+<td>目的网络、网关、接口</td>
+</tr>
+<tr>
+<td>远程登录</td>
+<td><code>telnet 目标IP</code></td>
+<td>进入远程登录会话</td>
+</tr>
+<tr>
+<td>加密远程登录</td>
+<td><code>ssh 用户名@主机地址</code></td>
+<td>通过加密连接登录</td>
+</tr>
+<tr>
+<td>上传或下载文件</td>
+<td><code>ftp 服务器地址</code></td>
+<td>登录后用 <code>get 文件名</code> 下载，<code>put 文件名</code> 上传</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="h-25e3f1e21756">两组容易混的题干</h3>
+<ul>
+<li><strong>看路径</strong>用 <code>tracert</code>，问的是“到对方沿途经过哪些跳”；<strong>看路由表</strong>用 <code>route print</code>，问的是“本机准备从哪个接口、经哪个网关转发”。Linux 跟踪路径常用 <code>traceroute</code>。</li>
+<li><strong>查域名对应哪个 IP</strong> 用 <code>nslookup</code>；<strong>查缓存里某个 IPv4 地址对应哪个 MAC</strong> 用 <code>arp -a</code>。</li>
+</ul>
+</main></html>
