@@ -1,5 +1,11 @@
 <!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#f7f7ef"><title>知识点速记 · 计算机网络</title><link rel="stylesheet" href="assets/reader.css"><script defer src="https://cdn.jsdelivr.net/npm/mathjax@3.2.2/es5/tex-chtml.js"></script><header><nav><a href="index.html">计算机网络</a><a href="index.html#notes">笔记目录 ↗</a></nav></header><main><h1>知识点速记</h1><p><a href="n-10486e7e81b5.html#h-b04aaf71a48f">认层次</a> · <a href="n-10486e7e81b5.html#h-45e8300a3a70">算地址</a> · <a href="n-10486e7e81b5.html#h-5e5b9800df6e">选公式</a> · <a href="n-10486e7e81b5.html#h-4392587b3bfe">记命令</a> · <a href="n-10486e7e81b5.html#h-1da7fb3fc0a6">查缩写</a></p>
 <h2 id="h-b04aaf71a48f">网络分层与设备</h2>
+<details><summary>网络协议的三要素包括 ______、语义和同步。</summary>
+<p>填 <strong>语法</strong>。<strong>语法</strong>管格式（报文怎么写），<strong>语义</strong>管含义和动作（字段表示什么、收到后怎么处理），<strong>同步</strong>管时序（何时发、谁先谁后）。</p>
+</details>
+<details><summary>互联网具有的两个重要的基本特点是 ______ 和共享性。</summary>
+<p>填 <strong>连通性</strong>。连通性指不同主机可以通过互联网交换信息；共享性指用户可以通过网络使用共享的数据、软件或硬件资源。</p>
+</details>
 <div class="table-scroll" tabindex="0"><table>
 <thead>
 <tr>
@@ -36,6 +42,12 @@
 <strong>交换机</strong>：看源 MAC 学习端口，看目的 MAC 决定转发。<br/>
 <strong>网卡</strong>：收发帧、缓存、串并转换。<strong>通信子网</strong>负责传送；<strong>资源子网</strong>提供主机、软件等资源。</p>
 </aside>
+<h3 id="h-1462d7018af0">STP 与广播风暴</h3>
+<p><strong>STP（Spanning Tree Protocol，生成树协议）</strong>：让部分冗余端口暂不转发数据，使当前转发路径构成无环的树；链路故障时可重新启用备用路径。</p>
+<details><summary>交换机之间有物理环路，又未启用 STP，最可能直接发生什么？</summary>
+<p><strong>A．广播帧循环转发，形成广播风暴。</strong> 假设三台交换机接成三角形：H1 发出 ARP 广播，一份副本沿 S1 → S2 → S3 → S1 回来。交换机会向同一 VLAN 中除入端口外的其他转发端口泛洪；普通以太网帧没有逐跳递减的 TTL，因此副本可以继续绕圈，占用带宽。还可能出现重复帧和 MAC 地址表震荡。</p>
+<p><strong>区分</strong>　环路改变帧的转发路径，VLAN（Virtual Local Area Network，虚拟局域网）的广播域边界仍由配置决定。</p>
+</details>
 <h2 id="h-45e8300a3a70">IPv4 地址与子网</h2>
 <pre><code class="language-text">/19 的 32 位地址
 [ 固定 8 位 ][ 固定 8 位 ][ 固定 3 位 | 可变 5 位 ][ 可变 8 位 ]
@@ -202,6 +214,11 @@
 </table></div>
 <p><strong>先扣首部，再对齐。</strong> 单片可装数据上限 = MTU − 本片 IP 首部。非末片最大数据量取不超过此上限的最大 8 的倍数；末片装剩余数据，可不满 8 的倍数。<a href="n-a0217e8cdfbd.html#h-0c7570c26506">看 300 B 分片表</a></p>
 <h2 id="h-5e5b9800df6e">速率与退避</h2>
+<aside><strong>奈氏与香农：两种上限取较小值</strong>
+<p><strong>奈氏上限</strong>　<span class="math">\(C_{\text{奈}}=2W\log_2 V\)</span>。<span class="math">\(W\)</span> 为带宽（Hz），<span class="math">\(V\)</span> 为离散电平数。<span class="math">\(2W\)</span> 是每秒最多传的码元数，<span class="math">\(\log_2 V\)</span> 是每个码元携带的比特数。</p>
+<p><strong>同时给电平数和信噪比时</strong>　<span class="math">\(C_{\max}=\min\!\left(2W\log_2 V,\; W\log_2(1+S/N)\right)\)</span>（教材题取上限）。<span class="math">\(S/N\)</span> 用线性功率比；30 dB 对应 1000。</p>
+<p><strong>本题</strong>　奈氏：<span class="math">\(2\times4000\times\log_2 16=32000\)</span> bit/s；香农：<span class="math">\(4000\log_2(1001)\approx39869\)</span> bit/s。取 <span class="math">\(\min(32,39.87)=32\)</span> kb/s。</p>
+</aside>
 <div class="table-scroll" tabindex="0"><table>
 <thead>
 <tr>
