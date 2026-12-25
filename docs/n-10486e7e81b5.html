@@ -49,6 +49,48 @@
 <p><strong>区分</strong>　环路改变帧的转发路径，VLAN（Virtual Local Area Network，虚拟局域网）的广播域边界仍由配置决定。</p>
 </details>
 <h2 id="h-45e8300a3a70">IPv4 地址与子网</h2>
+<h3 id="h-040a05d6efaa">十进制转 8 位二进制</h3>
+<div class="table-scroll" tabindex="0"><table>
+<thead>
+<tr>
+<th>位权</th>
+<th>128</th>
+<th>64</th>
+<th>32</th>
+<th>16</th>
+<th>8</th>
+<th>4</th>
+<th>2</th>
+<th>1</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>192 = 128 + 64</td>
+<td>1</td>
+<td>1</td>
+<td>0</td>
+<td>0</td>
+<td>0</td>
+<td>0</td>
+<td>0</td>
+<td>0</td>
+</tr>
+<tr>
+<td>168 = 128 + 32 + 8</td>
+<td>1</td>
+<td>0</td>
+<td>1</td>
+<td>0</td>
+<td>1</td>
+<td>0</td>
+<td>0</td>
+<td>0</td>
+</tr>
+</tbody>
+</table></div>
+<p>从左到右，余数够减就写 1 并减去位权，不够就写 0。反过来，只加写 1 的位权。</p>
+<p>H1 的 192.168.1.2/25：地址逐段转成 8 位；/25 表示前 25 位属于网络前缀。分界是 11000000.10101000.00000001.0｜0000010。掩码前 25 位写 1，得到 255.255.255.128。</p>
 <pre><code class="language-text">/19 的 32 位地址
 [ 固定 8 位 ][ 固定 8 位 ][ 固定 3 位 | 可变 5 位 ][ 可变 8 位 ]
                           └─ 掩码 11100000 = 224
@@ -570,6 +612,7 @@
 <h3 id="h-9d9ee8193bcc">UDP 首部怎么读</h3>
 <details><summary>为什么首部 0xCD520045003E25D0 的长度字段是 0x003E？</summary>
 <p>0x 表示十六进制。按每组 2 B（4 个十六进制数字）从左往右切：CD52（源端口）｜0045（目的端口）｜003E（总长度）｜25D0（校验和）。长度字段位于第 5、6 字节，即 00 3E。E = 14，总长度 = 3 × 16 + 14 = 62 B；减去 8 B 首部，数据为 54 B。</p>
+<p>同题第（2）问看前两组：CD52（源 52562）→ 0045（目的 69）。UDP 69 是 TFTP 服务器接收初始请求的端口，因此方向是客户端 → 服务器。</p>
 </details>
 <div class="table-scroll" tabindex="0"><table>
 <thead>
