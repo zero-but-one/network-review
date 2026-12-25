@@ -568,6 +568,9 @@
 </aside>
 <p><strong>做题线索</strong>　“查域名” → DNS；“无连接数据报” → UDP；“可靠、有序字节流” → TCP。普通 DNS 查询常是一问一答，用 UDP 可直接发出请求，无需先建立连接。</p>
 <h3 id="h-9d9ee8193bcc">UDP 首部怎么读</h3>
+<details><summary>为什么首部 0xCD520045003E25D0 的长度字段是 0x003E？</summary>
+<p>0x 表示十六进制。按每组 2 B（4 个十六进制数字）从左往右切：CD52（源端口）｜0045（目的端口）｜003E（总长度）｜25D0（校验和）。长度字段位于第 5、6 字节，即 00 3E。E = 14，总长度 = 3 × 16 + 14 = 62 B；减去 8 B 首部，数据为 54 B。</p>
+</details>
 <div class="table-scroll" tabindex="0"><table>
 <thead>
 <tr>
