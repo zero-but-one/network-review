@@ -223,6 +223,35 @@
 <p><strong>同时给电平数和信噪比时</strong>　<span class="math">\(C_{\max}=\min\!\left(2W\log_2 V,\; W\log_2(1+S/N)\right)\)</span>（教材题取上限）。<span class="math">\(S/N\)</span> 用线性功率比；30 dB 对应 1000。</p>
 <p><strong>本题</strong>　奈氏：<span class="math">\(2\times4000\times\log_2 16=32000\)</span> bit/s；香农：<span class="math">\(4000\log_2(1001)\approx39869\)</span> bit/s。取 <span class="math">\(\min(32,39.87)=32\)</span> kb/s。</p>
 </aside>
+<h3 id="h-08f1ae47234c">CSMA/CD：从争用期算最短有效帧长</h3>
+<div class="table-scroll" tabindex="0"><table>
+<thead>
+<tr>
+<th>题目问什么</th>
+<th>计算方法</th>
+<th>本题：2 km、200000 km/s、10 Mb/s</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>单程传播时延 τ</td>
+<td>最远两站距离 d ÷ 信号传播速度 v</td>
+<td>2 ÷ 200000 s = <strong>10 μs</strong></td>
+</tr>
+<tr>
+<td>争用期 T（冲突窗口）</td>
+<td>T = 2τ = 2d/v</td>
+<td>2 × 10 μs = <strong>20 μs</strong></td>
+</tr>
+<tr>
+<td>碰撞检测所需的最短帧长</td>
+<td>帧发送时间 L/R ≥ T，所以 Lₘᵢₙ = R × T</td>
+<td>10 bit/μs × 20 μs = <strong>200 bit</strong></td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>为什么乘发送速率？</strong> 最远端的碰撞传回时，发送方必须还在发帧。争用期内发出的比特数，就是本题的帧长下限。</p>
+<p><strong>退避等待 = r × 时隙。</strong> 本题答案按链路往返时延取时隙：300 × 20 μs = <strong>6 ms（0.006 s）</strong>。若题目明确按标准 10 Mb/s 半双工以太网，最小 MAC 帧为 64 B（512 bit），退避时隙为 51.2 μs。</p>
 <div class="table-scroll" tabindex="0"><table>
 <thead>
 <tr>
