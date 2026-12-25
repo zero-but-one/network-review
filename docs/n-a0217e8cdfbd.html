@@ -83,4 +83,83 @@
 <p>为什么一格有 8 B？片偏移字段有 13 位，最大值是 8191。每格 8 B，最远能标记字节 65528，足以覆盖 IPv4 数据报所需的起点范围。</p>
 <p>本题的边界：<strong>0 → 96 → 192 → 288 → 300（数据结束）</strong>。前四个数都是分片起点，必须能被 8 整除。中间每片的长度等于相邻两个起点之差，所以也是 8 的倍数。300 只是数据结束的位置，没有第五片要从这里开始；最后一片从 288 开始，装 12 B 就结束。</p>
 </aside>
+<h2 id="h-cbd0cdd11119">IPv4 首部十六进制读法</h2>
+<p>图中每行 32 bit = 4 B，每两个十六进制数字是 1 B。</p>
+<div class="table-scroll" tabindex="0"><table>
+<thead>
+<tr>
+<th>行</th>
+<th>收到的字节</th>
+<th>解读</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td>45 00 05 DC</td>
+<td>4 = IPv4；5 × 4 B = 20 B 首部；05DC = 1500 B 总长度</td>
+</tr>
+<tr>
+<td>2</td>
+<td>00 23 00 00</td>
+<td>标识 0x0023；DF=0 可分片，MF=0，原片偏移为 0</td>
+</tr>
+<tr>
+<td>3</td>
+<td>25 11 00 00</td>
+<td>TTL=0x25=37，R 正常转发后为 36；协议号 0x11=17（UDP）</td>
+</tr>
+<tr>
+<td>4</td>
+<td>C0 A8 08 3B</td>
+<td>源地址 192.168.8.59</td>
+</tr>
+<tr>
+<td>5</td>
+<td>F6 2D 0B AC</td>
+<td>目的地址 246.45.11.172</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>数据长度</strong> = 1500 − 20 = 1480 B（含上层首部）。TTL 限制转发跳数，减到 0 时丢弃，避免路由环路中的包一直转发。</p>
+<p><strong>MTU = 600 B</strong>。每片首部 20 B，非末片最多装 ⌊(600 − 20)/8⌋ × 8 = 576 B 数据。</p>
+<div class="table-scroll" tabindex="0"><table>
+<thead>
+<tr>
+<th>分片</th>
+<th>原 IP 数据字节编号</th>
+<th style="text-align:right">数据量</th>
+<th style="text-align:right">分片总长</th>
+<th style="text-align:right">片偏移字段</th>
+<th style="text-align:right">MF</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td>0～575</td>
+<td style="text-align:right">576 B</td>
+<td style="text-align:right">596 B</td>
+<td style="text-align:right">0</td>
+<td style="text-align:right">1</td>
+</tr>
+<tr>
+<td>2</td>
+<td>576～1151</td>
+<td style="text-align:right">576 B</td>
+<td style="text-align:right">596 B</td>
+<td style="text-align:right">72</td>
+<td style="text-align:right">1</td>
+</tr>
+<tr>
+<td>3</td>
+<td>1152～1479</td>
+<td style="text-align:right">328 B</td>
+<td style="text-align:right">348 B</td>
+<td style="text-align:right">144</td>
+<td style="text-align:right">0</td>
+</tr>
+</tbody>
+</table></div>
+<p>核对：576 + 576 + 328 = 1480。第二片起始字节号是 576，首部字段填 576 ÷ 8 = <strong>72</strong>。</p>
 </main></html>
