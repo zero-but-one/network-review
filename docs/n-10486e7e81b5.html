@@ -50,6 +50,47 @@
 </details>
 <h2 id="h-45e8300a3a70">IPv4 地址与子网</h2>
 <h3 id="h-040a05d6efaa">十进制转 8 位二进制</h3>
+<p><strong>短除法（除 2 取余，倒序读）</strong>：每次把商继续除以 2，直到商为 0。以 192 为例：</p>
+<div class="table-scroll" tabindex="0"><table>
+<thead>
+<tr>
+<th>被除数</th>
+<th>192</th>
+<th>96</th>
+<th>48</th>
+<th>24</th>
+<th>12</th>
+<th>6</th>
+<th>3</th>
+<th>1</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>商</td>
+<td>96</td>
+<td>48</td>
+<td>24</td>
+<td>12</td>
+<td>6</td>
+<td>3</td>
+<td>1</td>
+<td>0</td>
+</tr>
+<tr>
+<td>余数</td>
+<td>0</td>
+<td>0</td>
+<td>0</td>
+<td>0</td>
+<td>0</td>
+<td>0</td>
+<td>1</td>
+<td>1</td>
+</tr>
+</tbody>
+</table></div>
+<p>从最后一个余数往回读，得 11000000。第一次的余数决定个位（最右位）。IPv4 每段写满 8 位，不足就在左边补 0。</p>
 <div class="table-scroll" tabindex="0"><table>
 <thead>
 <tr>
