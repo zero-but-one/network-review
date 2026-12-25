@@ -235,6 +235,11 @@
 </table></div>
 <p><strong>单位</strong>　1 B = 8 bit；64 kb/s = 8000 B/s。香农公式用线性功率比；若给 dB，先算 <span class="math">\(S/N=10^{\mathrm{dB}/10}\)</span>。<br/>
 <strong>退避时间</strong>　r × 时隙；10 Mb/s 以太网的 1 个时隙 = 512 比特时间 = <strong>51.2 μs</strong>。</p>
+<details><summary>同样是信噪比，为什么 255∶1 直接用 255，30 dB 却要用 1000？</summary>
+<p>香农公式里的 S/N 表示“信号功率是噪声功率的多少倍”。255∶1 已经给出倍数；30 dB 给的是对数刻度。分贝数 = 10 × log₁₀(S/N)，所以 30 ÷ 10 = 3，S/N = 10³ = 1000。</p>
+<p><strong>功率比速记</strong>　0 dB → 1 倍；10 dB → 10 倍；20 dB → 100 倍；30 dB → 1000 倍。每增加 10 dB，功率比乘 10。</p>
+<p><strong>4 kHz、16 种电平、30 dB</strong>：奈氏上限 = 2 × 4000 × 4 = 32 kb/s；香农上限 = 4000 × log₂(1001) ≈ 39.87 kb/s。两条限制同时成立，按题意取较小值 <strong>32 kb/s（B）</strong>。</p>
+</details>
 <h2 id="h-4392587b3bfe">命令看动词</h2>
 <div class="table-scroll" tabindex="0"><table>
 <thead>
