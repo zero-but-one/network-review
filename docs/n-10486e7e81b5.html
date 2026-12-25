@@ -587,6 +587,34 @@
 </tbody>
 </table></div>
 <p><strong>数据长度 = UDP 总长度 − 8 B</strong>。每两个十六进制数字代表 1 B，每个字段 2 B，高位字节在前。<strong>TFTP</strong>（Trivial File Transfer Protocol，简单文件传输协议）的服务器用 <strong>UDP 69</strong> 接收初始请求。<a href="n-e4affa574807.html#h-608bbe36a5b7">拆读一个真实格式的首部</a></p>
+<h3 id="h-68ca3906fafd">TCP 三次握手与四次挥手</h3>
+<div class="table-scroll" tabindex="0"><table>
+<thead>
+<tr>
+<th>建立连接：三次握手</th>
+<th>关闭连接：通常四次挥手</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>A → B：SYN</td>
+<td>A → B：FIN + ACK</td>
+</tr>
+<tr>
+<td>B → A：SYN + ACK</td>
+<td>B → A：ACK（B 仍可发数据）</td>
+</tr>
+<tr>
+<td>A → B：ACK</td>
+<td>B → A：FIN + ACK</td>
+</tr>
+<tr>
+<td>双方初始序号均已确认</td>
+<td>A → B：ACK；主动关闭方等待 2MSL</td>
+</tr>
+</tbody>
+</table></div>
+<p>每个 SYN、FIN 各占 1 个序号，纯 ACK 占 0 个。<a href="n-e4affa574807.html#h-68ca3906fafd">看同一组 seq、ack 的完整推导</a></p>
 <h3 id="h-8f769499cbff">TCP 六个常考控制位</h3>
 <div class="table-scroll" tabindex="0"><table>
 <thead>

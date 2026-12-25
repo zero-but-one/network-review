@@ -91,6 +91,82 @@
 <p><strong>选 A，3 次</strong>（三段均为以太网，缓存初始为空且回程时仍有效）。去程依次是 <strong>H1 查 R1 → R1 查 R2 → R2 查 H2</strong>。每段的目标接口收到请求时，也能记住请求方的 IP 与 MAC，因此沿原路回确认时已有对应记录，无需再解析。S1、S2 是二层交换机，按 MAC 转发，不增加解析次数。</p>
 <p><strong>查谁的 MAC？</strong> 发给同一子网的主机，查对方；发往其他子网，先查本地网关。ARP 请求广播只在本地链路传播。</p>
 </details>
+<h2 id="h-68ca3906fafd">TCP 三次握手与四次挥手</h2>
+<p>A 主动建立连接，也主动关闭连接。为看清序号怎么算，假设 A 和 B 的初始序号分别是 100、500，下列报文都不带数据，中间也没有传应用数据。大写 ACK 是标志，小写 ack 是确认号。</p>
+<p><strong>三次握手：双方各给一个初始序号，并让对方确认。</strong></p>
+<div class="table-scroll" tabindex="0"><table>
+<thead>
+<tr>
+<th>次序</th>
+<th>方向</th>
+<th>标志及字段</th>
+<th>对方看到什么</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>①</td>
+<td>A → B</td>
+<td>SYN，seq=100</td>
+<td>A 请求连接，给出自己的起始序号</td>
+</tr>
+<tr>
+<td>②</td>
+<td>B → A</td>
+<td>SYN + ACK，seq=500，ack=101</td>
+<td>B 确认 A 的 100，同时给出自己的 500</td>
+</tr>
+<tr>
+<td>③</td>
+<td>A → B</td>
+<td>ACK，seq=101，ack=501</td>
+<td>A 已收到 B 的 500；B 收到这份确认后进入 ESTABLISHED</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>四次挥手：每个方向的数据独立发完，各用一次 FIN、一次确认。</strong></p>
+<div class="table-scroll" tabindex="0"><table>
+<thead>
+<tr>
+<th>次序</th>
+<th>方向</th>
+<th>标志及字段</th>
+<th>含义</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>①</td>
+<td>A → B</td>
+<td>FIN + ACK，seq=101，ack=501</td>
+<td>A 结束发送</td>
+</tr>
+<tr>
+<td>②</td>
+<td>B → A</td>
+<td>ACK，seq=501，ack=102</td>
+<td>B 确认 A 的 FIN；B 此时仍能发送数据</td>
+</tr>
+<tr>
+<td>③</td>
+<td>B → A</td>
+<td>FIN + ACK，seq=501，ack=102</td>
+<td>B 也结束发送</td>
+</tr>
+<tr>
+<td>④</td>
+<td>A → B</td>
+<td>ACK，seq=102，ack=502</td>
+<td>A 确认 B 的 FIN，进入 TIME_WAIT</td>
+</tr>
+</tbody>
+</table></div>
+<ul>
+<li><strong>为什么是三次？</strong> 第二次把 B 对 A 的确认和 B 自己的 SYN 合并。第三次让 B 知道 A 收到了自己的 SYN。</li>
+<li><strong>为什么通常是四次？</strong> B 收到 A 的 FIN 就可以确认，但 B 的应用可能还有数据要发。等 B 发完才送出自己的 FIN；若恰好同时准备关闭，②③可以合并。</li>
+<li><strong>时间与状态</strong>：B 收到 A 的 FIN、等待本地应用关闭时为 CLOSE_WAIT；A 发送最后的 ACK 后等待 2MSL（两倍的最大报文段生存时间），便于应答 B 重传的 FIN，并让网络中的旧报文段过期。</li>
+<li><strong>计算</strong>：下一个新序号 = 本段 seq + 数据字节数 + SYN + FIN（置位计 1）。纯 ACK 不占号。本例挥手②③的 seq 同为 501；若 B 在两者之间先发 20 B 数据，③的 seq 就是 521，④的 ack 就是 522。</li>
+</ul>
 <h2 id="h-ac4b87cea0ee">TCP 连接释放</h2>
 <details><summary>B 确认 A 的释放请求，回复 ACK=1、seq=2000、ack=1000。A 的 FIN 和 seq 各是多少？</summary>
 <p><strong>C．FIN=1，seq=999。</strong> 按题意，释放请求只发 FIN，不带应用数据。</p>
